@@ -1,6 +1,6 @@
-@import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Figtree:wght@400;500;600&display=swap');
-:root{--ivory:#fcf9f5;--nude:#f0e3d9;--gold:#a8874f;--cocoa:#2f1d22;--soft:#6d585b;--white:#fff;--line:#e6d8cc;
---display:'Bodoni Moda',Didot,Georgia,serif;--body:Figtree,system-ui,sans-serif}
+@import url('https://fonts.googleapis.com/css2?family=Gloock&family=Outfit:wght@300;400;500;600&display=swap');
+:root{--ivory:#f8f3f0;--nude:#ead9d3;--gold:#b8935a;--cocoa:#321621;--soft:#6b545c;--white:#fff;--line:#e6d8cc;
+--display:Gloock,Georgia,serif;--body:Outfit,system-ui,sans-serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:90px}
 body{margin:0;background:var(--ivory);color:var(--cocoa);font:400 1.0625rem/1.7 var(--body);-webkit-font-smoothing:antialiased}
@@ -11,7 +11,7 @@ h3{font-size:1.45rem;margin:0 0 .5rem}
 p{margin:0 0 1.2rem;color:var(--soft)}
 a{color:inherit;text-underline-offset:4px}
 img{max-width:100%;display:block}
-header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:1.1rem max(5vw,calc((100% - 1150px)/2));background:#fcf9f5ee;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:1.1rem max(5vw,calc((100% - 1150px)/2));background:#f8f3f0ee;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .logo{font-size:1.55rem;text-decoration:none;margin:0;color:inherit}
 nav{display:flex;align-items:center;gap:2.25rem;font-weight:500}
 nav a{text-decoration:none;padding:.35rem 0;border-bottom:1px solid transparent}
@@ -78,3 +78,30 @@ footer p{color:#e6d6d0}
  nav.open{display:flex}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Signature look: evening plum opening, treatment menu, soft lash curves */
+header{background:var(--cocoa);color:var(--ivory);border-color:#b8935a55;backdrop-filter:none}
+nav a:last-child,#menu{background:var(--gold);border-color:var(--gold);color:var(--cocoa);border-radius:99px}
+nav a:last-child:hover{background:#d0ad74}
+.hero{background:var(--cocoa);color:var(--ivory);border-radius:0 0 50% 50%/0 0 70px 70px;padding-bottom:6rem}
+.hero h1{font-size:clamp(3rem,7vw,6rem)}
+.hero p{color:#e4d2d6;font-weight:300}
+.hero .btn{background:var(--gold);border-color:var(--gold);color:var(--cocoa)}
+.hero img{aspect-ratio:1;max-width:520px;border-radius:0;box-shadow:none;outline:0;object-fit:contain}
+.btn,.filters button{border-radius:99px}
+.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));column-gap:4rem;row-gap:0}
+.card{display:grid;grid-template-columns:1fr auto;gap:.25rem 1.5rem;align-content:start;background:none;border:0;border-bottom:1px solid #b8935a66;border-radius:0;padding:2rem 0}
+.card:hover{box-shadow:none;border-color:var(--cocoa)}
+.card img,.card h3,.card p:not(.meta){grid-column:1/-1}
+.card p:not(.meta){margin:0 0 .75rem}
+.card .meta{justify-content:start;gap:1rem;border:0;margin:0;padding:0;align-items:center}
+.card .btn{background:none;color:var(--cocoa);padding:.5rem 1.4rem;align-self:center}
+.card .btn:hover{background:var(--cocoa);color:var(--ivory)}
+.tint{border-radius:50% 50% 0 0/70px 70px 0 0;padding-block:8rem}
+.two>div{border:0;border-top:3px solid var(--gold);background:var(--nude)}
+form{border-radius:32px 32px 4px 4px;border-top:3px solid var(--gold)}
+@media(max-width:760px){
+ .hero{padding-bottom:4rem;background:var(--cocoa);border-radius:0 0 50% 50%/0 0 36px 36px}
+ .card .btn{display:inline-block}
+ .tint{border-radius:50% 50% 0 0/36px 36px 0 0;padding-block:4.5rem}
+}
