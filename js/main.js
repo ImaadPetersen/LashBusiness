@@ -33,3 +33,80 @@ document.querySelectorAll('[data-services]').forEach(grid => {
     bar.append(button);
   });
 });
+
+// 3D lash fan in the hero: follows the mouse or a finger
+const art = document.querySelector('.hero img');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (art) {
+  const canvas = document.createElement('canvas'), c = canvas.getContext('2d');
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', 'Three-dimensional fan of curled eyelashes');
+  art.replaceWith(canvas);
+  const lashes = Array.from({length: 150}, (_, i) => {
+    const x = i / 149 * 2 - 1, jitter = Math.sin(i * 91.7);
+    return {x, jitter, length: .38 + .3 * Math.sin((x + 1) * 1.35) + jitter * .06};
+  });
+  let targetX = 0, targetY = 0, yaw = 0, pitch = 0, visible = true;
+  const hero = canvas.closest('.hero');
+  hero.addEventListener('pointermove', e => {
+    const box = hero.getBoundingClientRect();
+    targetX = (e.clientX - box.left) / box.width - .5;
+    targetY = (e.clientY - box.top) / box.height - .5;
+    if (still) draw(0);
+  });
+  function project(x, y, z, size) {
+    const x1 = x * Math.cos(yaw) + z * Math.sin(yaw), z1 = z * Math.cos(yaw) - x * Math.sin(yaw);
+    const y1 = y * Math.cos(pitch) - z1 * Math.sin(pitch), z2 = y * Math.sin(pitch) + z1 * Math.cos(pitch);
+    const p = 3.2 / (3.2 - z2);
+    return [size / 2 + x1 * p * size * .36, size * .42 + y1 * p * size * .36];
+  }
+  function draw(time) {
+    const size = canvas.clientWidth, ratio = Math.min(devicePixelRatio || 1, 2);
+    if (canvas.width !== Math.round(size * ratio)) canvas.width = canvas.height = Math.round(size * ratio);
+    c.setTransform(ratio, 0, 0, ratio, 0, 0);
+    c.clearRect(0, 0, size, size);
+    const sway = still ? .15 : Math.sin(time / 2600) * .35;
+    yaw += (sway + targetX * 1.1 - yaw) * (still ? 1 : .06);
+    pitch += (targetY * .6 - pitch) * (still ? 1 : .06);
+    c.lineCap = 'round';
+    lashes.forEach(({x, jitter, length}) => {
+      const root = [x, .42 * (1 - x * x) - .1, .55 * (1 - x * x) - .2];
+      let last = project(...root, size);
+      for (let s = 1; s <= 10; s++) {
+        const t = s / 10;
+        const point = project(
+          root[0] + (x * .75 + jitter * .08) * length * t,
+          root[1] + length * (1.15 * t - 1.25 * t * t * t),
+          root[2] + length * .8 * t, size);
+        c.strokeStyle = `hsl(37 ${45 + t * 20}% ${48 + t * 34}%)`;
+        c.lineWidth = Math.max(.4, size / 170 * (1 - t));
+        c.beginPath(); c.moveTo(...last); c.lineTo(...point); c.stroke();
+        last = point;
+      }
+    });
+    c.strokeStyle = '#e8cf9f'; c.lineWidth = size / 130; c.beginPath();
+    for (let i = 0; i <= 40; i++) {
+      const x = i / 20 - 1;
+      c.lineTo(...project(x, .42 * (1 - x * x) - .1, .55 * (1 - x * x) - .2, size));
+    }
+    c.stroke();
+  }
+  new IntersectionObserver(([entry]) => visible = entry.isIntersecting).observe(canvas);
+  if (still) { draw(0); addEventListener('resize', () => draw(0)); }
+  else requestAnimationFrame(function loop(time) { if (visible) draw(time); requestAnimationFrame(loop); });
+}
+
+// 3D tilt on treatment cards (mouse only)
+if (!still && matchMedia('(hover: hover)').matches) {
+  let tilted;
+  const reset = () => { if (tilted) tilted.style.transform = ''; };
+  document.addEventListener('pointermove', e => {
+    const card = e.target.closest?.('.card');
+    if (card !== tilted) reset();
+    tilted = card;
+    if (!card) return;
+    const box = card.getBoundingClientRect();
+    const x = (e.clientX - box.left) / box.width - .5, y = (e.clientY - box.top) / box.height - .5;
+    card.style.transform = `perspective(700px) rotateX(${-y * 7}deg) rotateY(${x * 7}deg) translateZ(8px)`;
+  });
+}
