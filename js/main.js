@@ -247,3 +247,115 @@ if (heroSection) {
     studio.addEventListener('pointerleave', () => eye.style.transform = '');
   }
 }
+
+// Living background: curled lashes that drift and move away from the pointer
+const sky = document.createElement('canvas');
+sky.className = 'sky';
+sky.setAttribute('aria-hidden', 'true');
+document.body.prepend(sky);
+const ink = sky.getContext('2d');
+const drifters = Array.from({length: innerWidth < 760 ? 22 : 50}, () => ({
+  x: Math.random(), y: Math.random(), size: 14 + Math.random() * 34,
+  speed: .15 + Math.random() * .4, turn: Math.random() * 6.28
+}));
+let pointerX = -999, pointerY = -999;
+addEventListener('pointermove', e => { pointerX = e.clientX; pointerY = e.clientY; }, {passive: true});
+function paintSky(time) {
+  if (sky.width !== innerWidth || sky.height !== innerHeight) { sky.width = innerWidth; sky.height = innerHeight; }
+  ink.clearRect(0, 0, sky.width, sky.height);
+  ink.lineCap = 'round';
+  drifters.forEach(d => {
+    if (!still) { d.y -= d.speed / 1200; if (d.y < -.05) d.y = 1.05; }
+    let x = d.x * sky.width + Math.sin(time / 2400 + d.turn) * 30, y = d.y * sky.height;
+    const distance = Math.hypot(x - pointerX, y - pointerY);
+    if (distance < 140 && !still) { x += (x - pointerX) * (140 - distance) / 140; y += (y - pointerY) * (140 - distance) / 140; }
+    ink.save();
+    ink.translate(x, y);
+    ink.rotate(d.turn + (still ? 0 : time / 5000 * d.speed));
+    ink.strokeStyle = 'rgba(140,111,85,.38)';
+    ink.lineWidth = d.size / 16;
+    ink.beginPath(); ink.moveTo(-d.size / 2, 0); ink.quadraticCurveTo(0, d.size * .45, d.size / 2, -d.size * .25); ink.stroke();
+    ink.restore();
+  });
+  if (!still) requestAnimationFrame(paintSky);
+}
+requestAnimationFrame(paintSky);
+
+// "Step inside": scrolling zooms through an eye into the next lash style
+if (heroSection && !still) {
+  const SCENES = [
+    ['Classic', 'Soft, natural definition', 38, 1, '#8a5a44'],
+    ['Hybrid', 'Texture with a little more', 40, 2, '#6f7b63'],
+    ['Volume', 'Full, fluffy fans', 40, 4, '#5d6f80'],
+    ['Mega volume', 'Dark, dense drama', 44, 6, '#7a5534']];
+  const journey = document.createElement('section');
+  journey.className = 'journey';
+  journey.setAttribute('aria-label', 'Scroll through lash styles');
+  journey.innerHTML = '<div><canvas aria-hidden="true"></canvas><h2></h2><p></p><small>Keep scrolling to step inside</small></div>';
+  heroSection.after(journey);
+  const view = journey.querySelector('canvas'), g = view.getContext('2d');
+  const title = journey.querySelector('h2'), line = journey.querySelector('p');
+  let current = -1, waiting = false;
+
+  function eye([, , count, fan, colour], s) {
+    const almond = () => { g.beginPath(); g.moveTo(-s, 0); g.bezierCurveTo(-s * .45, -s * .62, s * .45, -s * .62, s, 0); g.bezierCurveTo(s * .45, s * .52, -s * .45, s * .52, -s, 0); };
+    const disc = (r, fill) => { g.fillStyle = fill; g.beginPath(); g.arc(0, 0, r * s, 0, 7); g.fill(); };
+    g.save(); almond(); g.fillStyle = '#fffaf5'; g.fill(); g.clip();
+    disc(.38, colour); disc(.23, '#1d120e');
+    g.restore();
+    g.strokeStyle = '#33221c'; g.lineCap = 'round';
+    g.lineWidth = s * .025; almond(); g.stroke();
+    g.lineWidth = Math.max(.3, s * .012 / Math.sqrt(fan));
+    g.beginPath();
+    for (let i = 0; i < count; i++) {
+      const t = i / (count - 1), u = 1 - t;
+      const x = s * (-u * u * u - 1.35 * u * u * t + 1.35 * u * t * t + t * t * t);
+      const y = -s * 1.86 * u * t;
+      for (let j = 0; j < fan; j++) {
+        const angle = (-150 + 120 * t + (j - (fan - 1) / 2) * 3) * Math.PI / 180;
+        const length = s * (.17 + .2 * Math.sin(Math.PI * t * .8));
+        const dx = Math.cos(angle) * length, dy = Math.sin(angle) * length;
+        g.moveTo(x, y); g.quadraticCurveTo(x + dx * .8, y + dy * .8 + s * .05, x + dx, y + dy - s * .06);
+      }
+    }
+    g.stroke();
+  }
+
+  function render() {
+    waiting = false;
+    const box = journey.getBoundingClientRect(), w = view.clientWidth, h = view.clientHeight;
+    if (box.bottom < 0 || box.top > innerHeight) return;
+    const progress = Math.min(1, Math.max(0, -box.top / (box.height - innerHeight)));
+    const ratio = Math.min(devicePixelRatio || 1, 2);
+    view.width = w * ratio; view.height = h * ratio;
+    g.setTransform(ratio, 0, 0, ratio, w / 2 * ratio, h * .45 * ratio);
+    SCENES.forEach((scene, k) => {
+      const zoom = Math.pow(7, progress * (SCENES.length - 1) - k);
+      if (zoom < 60 && zoom > .004) eye(scene, Math.min(w * .42, h * .5) * zoom);
+    });
+    const index = Math.round(progress * (SCENES.length - 1));
+    if (index !== current) {
+      current = index;
+      [title.textContent, line.textContent] = SCENES[index];
+      title.animate([{opacity: 0, transform: 'translateY(40px)'}, {opacity: 1, transform: 'none'}], 600);
+    }
+  }
+  const request = () => { if (!waiting) { waiting = true; requestAnimationFrame(render); } };
+  addEventListener('scroll', request, {passive: true});
+  addEventListener('resize', request);
+  render(); request();
+
+  // Words light up one by one as you read
+  const about = document.querySelector('.tint p:last-of-type');
+  if (about) {
+    about.classList.add('reveal-words');
+    about.innerHTML = about.textContent.split(' ').map(word => `<span>${word}</span>`).join(' ');
+    const light = () => {
+      const done = (innerHeight * .9 - about.getBoundingClientRect().top) / (innerHeight * .5);
+      const words = about.querySelectorAll('span');
+      words.forEach((word, i) => word.style.opacity = i / words.length < done ? 1 : .18);
+    };
+    addEventListener('scroll', light, {passive: true});
+    light();
+  }
+}
