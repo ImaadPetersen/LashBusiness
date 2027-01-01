@@ -142,3 +142,47 @@ if (!still) {
   }), {threshold: .15});
   document.querySelectorAll('main h2, .card, .two > div').forEach(el => reveal.observe(el));
 }
+
+// Lash preview: choose a style, see it drawn, then book it
+if (heroSection) {
+  // [service name, lashes, fan size, fan spread, thickness, what it looks like]
+  const STYLES = [
+    ['Classic lashes', 42, 1, 0, 1.8, 'Soft and natural, with clear separate lashes.'],
+    ['Hybrid lashes', 42, 2, 7, 1.4, 'Textured, with a little extra fullness.'],
+    ['Volume lashes', 40, 4, 12, .9, 'Fluffy and full from fine fans.'],
+    ['Mega volume lashes', 44, 7, 14, .7, 'The darkest, densest lash line.'],
+    ['Wispy lashes', 40, 2, 8, 1.2, 'Feathery, with longer spikes between shorter lashes.'],
+    ['Wet-look lashes', 22, 4, 2, 1.1, 'Glossy-looking closed spikes with gaps between them.']
+  ];
+  const studio = document.createElement('section');
+  studio.className = 'studio';
+  studio.innerHTML = `<h2>Try your lashes on</h2><div class="choices" role="group" aria-label="Lash style">${
+    STYLES.map((s, i) => `<button type="button" data-i="${i}">${s[0].replace(' lashes', '')}</button>`).join('')
+  }</div><svg viewBox="0 0 600 340" role="img"></svg><p aria-live="polite"></p><a class="btn">Book this look</a>`;
+  heroSection.after(studio);
+  const svg = studio.querySelector('svg');
+  function show(index) {
+    const [name, count, fan, spread, width, text] = STYLES[index];
+    let paths = '';
+    for (let i = 0; i < count; i++) {
+      const t = i / (count - 1), x = 110 + 380 * t, y = 190 - 85 * Math.sin(Math.PI * t);
+      const spike = index === 4 && i % 5 === 0 ? 1.4 : 1;
+      const length = (42 + 48 * Math.sin(Math.PI * t * .8)) * spike;
+      for (let j = 0; j < fan; j++) {
+        const angle = (-150 + 120 * t + (fan > 1 ? (j / (fan - 1) - .5) * spread : 0)) * Math.PI / 180;
+        const dx = Math.cos(angle) * length, dy = Math.sin(angle) * length;
+        paths += `<path pathLength="1" stroke-width="${width}" d="M${x} ${y}q${dx * .8} ${dy * .8 + 12} ${dx} ${dy - 12}"/>`;
+      }
+    }
+    svg.setAttribute('aria-label', `Drawing of ${name} on an open eye`);
+    svg.innerHTML = `<circle cx="300" cy="190" r="72" fill="#8a5a44"/><circle cx="300" cy="190" r="32" fill="#1d0d12"/><circle cx="322" cy="168" r="12" fill="#fff"/>
+      <g fill="none" stroke="#321621" stroke-linecap="round"><path stroke-width="5" d="M110 190C200 76 400 76 490 190"/><path stroke-width="2" d="M110 190C200 285 400 285 490 190"/><g class="draw">${paths}</g></g>`;
+    studio.querySelector('p').textContent = text;
+    studio.querySelector('.btn').href = `booking.html?service=${encodeURIComponent(name)}`;
+    studio.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', i === index));
+  }
+  studio.querySelector('.choices').addEventListener('click', e => {
+    if (e.target.dataset.i) show(Number(e.target.dataset.i));
+  });
+  show(0);
+}
