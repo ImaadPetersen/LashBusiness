@@ -78,13 +78,13 @@ if (art) {
           root[0] + (x * .75 + jitter * .08) * length * t,
           root[1] + length * (1.15 * t - 1.25 * t * t * t),
           root[2] + length * .8 * t, size);
-        c.strokeStyle = `hsl(37 ${45 + t * 20}% ${48 + t * 34}%)`;
+        c.strokeStyle = `hsl(25 ${22 + t * 18}% ${20 + t * 34}%)`;
         c.lineWidth = Math.max(.4, size / 170 * (1 - t));
         c.beginPath(); c.moveTo(...last); c.lineTo(...point); c.stroke();
         last = point;
       }
     });
-    c.strokeStyle = '#e8cf9f'; c.lineWidth = size / 130; c.beginPath();
+    c.strokeStyle = '#8c6f55'; c.lineWidth = size / 130; c.beginPath();
     for (let i = 0; i <= 40; i++) {
       const x = i / 20 - 1;
       c.lineTo(...project(x, .42 * (1 - x * x) - .1, .55 * (1 - x * x) - .2, size));
@@ -219,4 +219,31 @@ if (heroSection) {
   const words = ['Classic', 'Hybrid', 'Volume', 'Mega volume', 'Wispy', 'Wet-look', 'Lash lift'].map(w => `<span>${w}</span>`).join('');
   band.innerHTML = `<div>${words.repeat(4)}</div>`;
   heroSection.after(band);
+}
+
+// "Your visit" flip cards and a 3D tilt on the lash preview
+if (heroSection) {
+  const visit = document.createElement('section');
+  visit.className = 'visit';
+  const steps = [
+    ['Consult', 'We talk about your eye shape, natural lashes and the look you want.'],
+    ['Design', 'Lengths and curls are mapped to suit your eyes.'],
+    ['Apply', 'You lie back and relax while your set is applied.'],
+    ['Aftercare', 'You leave knowing how to keep your lashes looking good.']];
+  visit.innerHTML = '<h2>Your visit</h2><p>Tap a card to turn it over.</p><div class="flips">' + steps.map(([title, text]) =>
+    `<button type="button" class="flip" aria-pressed="false"><span><b>${title}</b><em>${text}</em></span></button>`).join('') + '</div>';
+  visit.addEventListener('click', e => {
+    const card = e.target.closest('.flip');
+    if (card) card.setAttribute('aria-pressed', card.getAttribute('aria-pressed') !== 'true');
+  });
+  document.querySelector('.tint')?.before(visit);
+  const studio = document.querySelector('.studio'), eye = studio?.querySelector('svg');
+  if (eye && !still) {
+    studio.addEventListener('pointermove', e => {
+      const box = eye.getBoundingClientRect();
+      const x = (e.clientX - box.left) / box.width - .5, y = (e.clientY - box.top) / box.height - .5;
+      eye.style.transform = `perspective(900px) rotateY(${x * 18}deg) rotateX(${-y * 14}deg)`;
+    });
+    studio.addEventListener('pointerleave', () => eye.style.transform = '');
+  }
 }
