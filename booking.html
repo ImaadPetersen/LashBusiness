@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book | Your Lash Studio</title>
+<meta name="description" content="Try the lash appointment booking demonstration.">
+<link rel="icon" href="assets/images/lashes.svg">
+<link href="https://fonts.googleapis.com/css2?family=Italiana&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><a class="logo" href="index.html">Your Lash Studio</a>
+<button id="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+<nav id="nav"><a href="index.html">Home</a><a href="services.html">Services</a><a href="booking.html" aria-current=page>Book</a></nav></header>
+<main id="main">
+
+<section class="narrow"><h1>Book a treatment</h1>
+<p class="notice"><strong>Demonstration only.</strong> No appointment is reserved and nothing is sent to the studio. Details stay in this browser, so use test details on shared devices.</p>
+<form id="form" novalidate>
+<label>Service<select name="service" required></select></label>
+<p id="info" aria-live="polite"></p>
+<label>Date<input type="date" name="date" required></label>
+<label>Time<select name="time" required></select></label>
+<label>Name<input name="name" autocomplete="name" required></label>
+<label>Email<input type="email" name="email" autocomplete="email" required></label>
+<label>Contact number<input type="tel" name="phone" autocomplete="tel" required></label>
+<label>Notes (optional)<textarea name="notes" rows="3"></textarea></label>
+<p id="error" role="alert"></p>
+<button class="btn">Review booking</button></form>
+<dialog id="review"><h2>Check your details</h2><dl></dl><button class="btn" id="confirm">Confirm demo booking</button> <button class="link" id="edit">Edit details</button></dialog>
+<h2>Your saved demo bookings</h2><div id="saved" aria-live="polite"></div></section>
+</main>
+<footer><p class="logo">Your Lash Studio</p><p>[Street address], [Suburb], [City]<br><a href="mailto:hello@example.com">hello@example.com</a></p>
+<p><a href="https://wa.me/27000000000">WhatsApp</a> &nbsp; <a href="https://instagram.com/">Instagram</a></p></footer>
+<button id="top" hidden>Back to top</button>
+<script src="js/services.js"></script>
+<script src="js/main.js"></script>
+<script src="js/booking.js"></script>
+</body>
+</html>
