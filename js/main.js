@@ -186,3 +186,37 @@ if (heroSection) {
   });
   show(0);
 }
+
+// Blink intro (once per visit), scroll progress, moving band and button ripples
+if (!still) {
+  let seen = false;
+  try { seen = sessionStorage.getItem('blinked'); sessionStorage.setItem('blinked', '1'); } catch {}
+  if (heroSection && !seen) {
+    const blink = document.createElement('div');
+    blink.className = 'blink';
+    blink.setAttribute('aria-hidden', 'true');
+    blink.innerHTML = '<i></i><i></i>';
+    document.body.append(blink);
+    setTimeout(() => blink.remove(), 1800);
+  }
+  document.addEventListener('click', e => {
+    const button = e.target.closest('.btn, .choices button, .filters button');
+    if (!button) return;
+    const box = button.getBoundingClientRect();
+    button.animate([{boxShadow: '0 0 0 0 #b8935acc'}, {boxShadow: `0 0 0 ${Math.min(box.height, 24)}px #b8935a00`}], 600);
+  });
+}
+const progress = document.createElement('div');
+progress.className = 'progress';
+document.body.append(progress);
+addEventListener('scroll', () => {
+  progress.style.transform = `scaleX(${scrollY / Math.max(1, document.body.scrollHeight - innerHeight)})`;
+}, {passive: true});
+if (heroSection) {
+  const band = document.createElement('div');
+  band.className = 'band';
+  band.setAttribute('aria-hidden', 'true');
+  const words = ['Classic', 'Hybrid', 'Volume', 'Mega volume', 'Wispy', 'Wet-look', 'Lash lift'].map(w => `<span>${w}</span>`).join('');
+  band.innerHTML = `<div>${words.repeat(4)}</div>`;
+  heroSection.after(band);
+}
