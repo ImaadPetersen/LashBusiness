@@ -110,3 +110,35 @@ if (!still && matchMedia('(hover: hover)').matches) {
     card.style.transform = `perspective(700px) rotateX(${-y * 7}deg) rotateY(${x * 7}deg) translateZ(8px)`;
   });
 }
+
+// Rotating 3D treatment ring and gold sparkles on the homepage
+const heroSection = document.querySelector('.hero');
+if (heroSection) {
+  const ring = document.createElement('section');
+  ring.className = 'stage';
+  ring.setAttribute('aria-label', 'Treatment carousel');
+  ring.innerHTML = '<h2>Find your look</h2><div class="ring">' + SERVICES.slice(0, 6).concat(SERVICES.slice(13, 15))
+    .map((s, i) => `<a style="--i:${i}" href="booking.html?service=${encodeURIComponent(s.name)}"><strong>${s.name}</strong><span>R${s.price}</span></a>`)
+    .join('') + '</div>';
+  heroSection.after(ring);
+  for (let i = 0; i < 28; i++) {
+    const spark = document.createElement('i');
+    spark.className = 'spark';
+    spark.setAttribute('aria-hidden', 'true');
+    spark.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 100}%;--s:${2 + Math.random() * 5}px;animation-delay:-${Math.random() * 9}s`;
+    heroSection.append(spark);
+  }
+}
+
+// Sections and cards swing into view while scrolling
+if (!still) {
+  const reveal = new IntersectionObserver(entries => entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    entry.target.animate([
+      {opacity: 0, transform: 'perspective(900px) translateY(60px) rotateX(-18deg)'},
+      {opacity: 1, transform: 'perspective(900px) translateY(0) rotateX(0)'}
+    ], {duration: 800, easing: 'cubic-bezier(.2,.8,.2,1)'});
+    reveal.unobserve(entry.target);
+  }), {threshold: .15});
+  document.querySelectorAll('main h2, .card, .two > div').forEach(el => reveal.observe(el));
+}
