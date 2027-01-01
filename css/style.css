@@ -105,3 +105,16 @@ form{border-radius:32px 32px 4px 4px;border-top:3px solid var(--gold)}
  .card .btn{display:inline-block}
  .tint{border-radius:50% 50% 0 0/36px 36px 0 0;padding-block:4.5rem}
 }
+
+/* Depth: 3D hero, glowing plum, raised treatment cards */
+.hero{background:radial-gradient(ellipse at 74% 45%,#6b3348 0,var(--cocoa) 55%);overflow:hidden}
+.hero canvas{width:100%;max-width:580px;aspect-ratio:1;justify-self:center;touch-action:pan-y;filter:drop-shadow(0 24px 24px #0008)}
+.hero .btn{box-shadow:0 6px 0 #7d5f35,0 18px 30px #0006;transition:transform .15s,box-shadow .15s}
+.hero .btn:active{transform:translateY(5px);box-shadow:0 1px 0 #7d5f35}
+.card{background:linear-gradient(145deg,#fff,#f3e8e3);border:1px solid #b8935a55;border-radius:20px;padding:1.75rem;margin-bottom:1.5rem;box-shadow:0 18px 35px -25px #32162188;transition:transform .15s,box-shadow .2s}
+.card:hover{box-shadow:0 30px 45px -25px #321621aa}
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));column-gap:1.5rem}
+@media(max-width:760px){
+ .hero{background:radial-gradient(circle at 50% 78%,#6b3348 0,var(--cocoa) 60%);gap:1rem}
+ .hero canvas{max-width:420px}
+}
